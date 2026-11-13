@@ -6,6 +6,43 @@ Complete version history for HomeKitLink Siri.
 
 ---
 
+## 0.8.22 — 2026-11-14
+
+### 🎥 HomeKit Secure Video — recording
+- **Recording now works**: while the Home app allows recording, the Recorder keeps the last few seconds of the camera in memory and sends motion (and doorbell) clips to the home hub, starting a few seconds before the motion
+- **Stream check**: at bridge start each of the camera's streams is checked and logged. A stream that suits HomeKit (H.264, up to 1920×1080, keyframe every 4 s or less) is **copied** with almost no CPU; otherwise the best one is re-encoded with VideoToolbox
+- **Usage on the Recorder device**: ffmpeg CPU and memory, data rate, seconds buffered, recordings today and the last recording's length and size
+- New Recorder settings: copy on/off, and VideoToolbox or libx264 for re-encoding
+- Nothing runs while the Home app has recording off for the camera
+
+---
+
+## 0.8.21 — 2026-11-14
+
+### 🎥 HomeKit Secure Video — preview
+- The camera's recording services now match the PR #42 version that HomeKit accepted: the standard 16:9 recording sizes from 1920×1080 down to 320×180, and the same characteristics. 0.8.20's motion-sensor link and doorbell change are undone
+- New **Debug HomeKit Secure Video** option in the plugin Config: shows what the home hub reads and writes for Recorder cameras, and their data stream, in the Indigo log
+
+---
+
+## 0.8.19 — 2026-11-14
+
+### 🎥 HomeKit Secure Video — preview (phase 1)
+- New device type **HomeKit Secure Video Recorder**: adds HKSV to one camera. Cameras without a Recorder are unchanged
+- This version adds the camera's Recording Options to the Home app, remembers what the hub and Home app choose, and accepts the hub's encrypted data stream. **Clips aren't recorded yet**; that comes in a later version
+- The Recorder's states show the Home app's switches, the recording format the hub chose and whether the hub is connected
+- Based on the HKSV work in PR #42 (thanks Durosity), with the data stream limited to the hub that set it up
+
+---
+
+## 0.8.18 — 2026-11-14
+
+### 🎙️ UniFi Protect two-way audio fixes
+- The camera's sound no longer freezes when you start talking: the Protect talk session now opens in the background, even if the console is slow to answer
+- When HomeKit uses longer audio packets (often away from home), the camera's sound is now muted cleanly while you talk, instead of glitching
+
+---
+
 ## 0.8.17 — 2026-11-11
 
 ### 🎙️ UniFi Protect two-way audio
