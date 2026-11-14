@@ -6,6 +6,27 @@ Complete version history for HomeKitLink Siri.
 
 ---
 
+## 0.8.29 — 2026-11-15
+
+### ❄️ Heater-Cooler (air conditioners)
+- New HomeKit type **Heater-Cooler** for any Indigo thermostat, offered alongside Thermostat (existing thermostats are unchanged). The Home app shows its air conditioner tile: a power button separate from the mode, Heat / Cool / Auto, and heat and cool targets
+- **Zones** of ducted systems: set **Zone of** to the main unit (filled in automatically for Actron Que zones). A zone's power button only opens or closes that zone; it shows the main unit's mode and never changes the main unit's mode or power. Each zone uses its own targets, kept within the zone's current minimum and maximum (Actron's move with the main unit's setpoint), and the log says when a target is adjusted
+- Only the modes and targets the thermostat supports are offered (a cooling-only AC gets Cool only); a thermostat whose plugin can't change modes keeps its power and mode as Indigo reports them
+- Turning a main unit back on resumes its last mode. Fahrenheit thermostats are converted as for Thermostat
+- Heating, cooling or idle comes from the thermostat's "heater on" and "cooler on" states; devices that don't set them show idle while running
+
+---
+
+## 0.8.28 — 2026-11-15
+
+### 🌫️ Air quality sensors
+- New HomeKit type **Air Quality Sensor**: the Home app's air quality tile, with any of PM2.5, PM10, VOC, NO2, ozone, CO2 and an air quality index (US AQI), each read from a state of the Indigo device
+- The overall rating (Excellent, Good, Fair, Inferior, Poor) is the worst of the readings, using the same bands as Home Assistant: US EPA AQI bands for PM, ozone and the index; WHO guidance for VOC and NO2. CO2 is shown but not rated
+- VOC, NO2 and ozone can be given in µg/m³ or ppb (converted for HomeKit)
+- Devices with states named like `pm25`, `pm10`, `voc`, `no2` or `aqi` are offered it automatically, with those states pre-selected; it's also offered for temperature and humidity sensors. Battery level is shown when the device has one
+
+---
+
 ## 0.8.27 — 2026-11-15
 
 ### 🤖 Robot vacuums and lawn mowers
