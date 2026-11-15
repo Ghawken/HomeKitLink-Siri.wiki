@@ -6,6 +6,41 @@ Complete version history for HomeKitLink Siri.
 
 ---
 
+## 0.8.44 — 2026-11-15
+
+### 📷 Improved live view (on by default)
+New setting **Plugin Config → Live view: Improved live view**, on by default; untick it for the previous behaviour, exactly. It does what Home Assistant, homebridge-unifi-protect, Scrypted and homebridge-camera-ffmpeg do, mainly for **Apple TV** and **remote viewing** that a home hub relays:
+- **Matching video ports:** video is sent from the port HomeKit is told we send from, so the viewer's reports come back. Until now it was sent from a random port; every other project keeps these the same
+- **1200-byte packets**, which fit relayed and IPv6 paths
+- **Re-encoded video is sized and tuned for the request:** scaled down to the size HomeKit asked for (never up, keeping the shape), one slice per frame, a keyframe every 4 s instead of 0.5 s, a 2x buffer, and HomeKit's level and frame rate
+- **Remote views start at 720p:** HomeKit starts a remote view small (e.g. 640x360 @ 132k) and nearly always asks for 1280x720 @ 299k a few seconds later, a change HKLS can't follow on a running stream, so remote views stayed low quality. A 640-1279 wide request now starts at 1280x720 and at least 299k; Blue Iris and UniFi still use their remote stream. Apple Watch-size requests are unchanged
+- **Copied streams keep the camera's picture**: e.g. Blue Iris passthrough only gets the ports and packet size
+- Each stream logs what was applied. See [Camera Setup → Improved Live View](Camera-Setup#improved-live-view-v0844)
+
+### 📷 Camera fixes
+- **Cameras on more than one bridge are all checked.** The background stream check ran once, after the first bridge started, so cameras on bridges that started later (or were restarted) were never checked: no stream data and no remote stream, so a 5G view copied the full stream and never played. Unchecked cameras are now checked once startup has finished and whenever a bridge starts
+- **No stream data yet: re-encode.** A camera not checked yet is re-encoded instead of copied, since copying passes on whatever the camera sends, which may not suit what HomeKit asked for. Once checked, its usual setting (e.g. copy) applies
+
+---
+
+## 0.8.43 — 2026-11-15
+
+### 🔌 Saved bridge ports: safer
+- **A moved bridge shows in Troubleshoot 4.** If a bridge's usual port isn't free at start, it moves, and 🔌 Bridge Ports now shows *"moved from 51846 at start"* with what to do (restart your home hub) until the plugin restarts. Before, the report showed it as saved ✅
+- **`bridge_ports.json` is never lost or overwritten by mistake:** it's written to a temporary file and swapped in, so a crash mid-write can't leave half a file; and a file that can't be read (e.g. a bad hand edit, or a port above 65535) is left as it is, with a warning, instead of being replaced with just one bridge
+- **Troubleshoot 4's fix for a bad, missing or duplicated file** is now the exact line to put in the file, built from the ports the bridges are running on now (which Home devices already know), instead of "delete the file", which would have given bridges new ports
+- The wrong-bridge warning is limited to once every 10 minutes per device however many bridges it names, and Troubleshoot 4 keeps at most 50 entries per bridge
+- Troubleshoot 4 is easier to read: problems are logged as warnings (no code location in front), wrong-bridge attempts for bridges that aren't here are one line per device, and the list shows the 10 most recent
+
+### 🔁 Moving from Durosity's development build (unifi-hksv-twoway)
+- **UniFi cameras keep working:** that build's camera type `UniFiCamera` is changed to ours (UniFi Protect Camera) at startup, and the camera stays the same accessory in Home
+- **"New HomeKit identity" devices keep their accessory ID**, so Home doesn't add them again
+- **HKSV:** that build switched HKSV on with a camera setting; here a camera needs a **HomeKit Secure Video Recorder** device. The log says so once for each camera that had it on and has no Recorder yet
+- **Two-way audio:** that build switched it on by itself for doorbells and cameras with a speaker; here it's the camera's *Two-way audio* setting. The log says so once for each of that build's UniFi cameras where it's off
+- New hidden action **hklinkProtocolVersion** for Durosity's Virtual Doors plugin. It answers 0 (this build doesn't support Virtual Doors & Windows states yet), so the plugin gets an answer instead of an error
+
+---
+
 ## 0.8.42 — 2026-11-15
 
 ### 🔌 Troubleshoot 4 checks the saved bridge ports
