@@ -96,7 +96,7 @@ The Home app's air quality tile, from any device that measures air quality (e.g.
 
 The Home app shows each reading and an overall rating, **Excellent → Poor**, which is the worst of them (the same bands Home Assistant uses). Set **VOC, NO2 and ozone are in** to ppb if your device reports parts per billion; they're converted for HomeKit (VOC by a typical indoor factor of 4.5, so ratings are approximate).
 
-Devices with states named like `pm25`, `pm10`, `voc`, `no2` or `aqi` are offered Air Quality Sensor automatically with those states pre-selected; check them before saving. HomeKit shows densities up to 1000 µg/m³.
+Devices with states named like `pm25`, `pm10`, `voc`, `no2` or `aqi` are offered Air Quality Sensor automatically with those states pre-selected (live readings rather than averages or batteries); check them before saving. Example: an **Ecowitt gateway** with a PM2.5 sensor: PM2.5 = `pm25Ch1`, everything else Not used. HomeKit shows densities up to 1000 µg/m³.
 
 ### Leak Sensor
 Binary leak detected / not detected.
@@ -145,7 +145,7 @@ The Home app's **air conditioner** tile, for split systems, ducted ACs and heat 
 
 Actron Que devices (main unit and zones) default to HeaterCooler (v0.8.30+); devices already published keep their type.
 
-**Zones** (e.g. Actron Que zones, which are Indigo thermostats of their own): set **Zone of** to the main unit. It's filled in automatically for Actron Que zones.
+**Zones** (e.g. Actron Que zones, which are Indigo thermostats of their own): publish each zone you want in the Home app separately, each with **Zone of** set to its main unit. Leave the main unit itself as *Not a zone*. It's filled in automatically for Actron Que zones.
 
 - A zone's **power button** only opens or closes that zone. Turning a zone on while the main unit is off opens the zone but doesn't start the unit.
 - A zone **shows the main unit's mode** and never changes it. Changing the mode on a zone's tile is ignored (the log says so); change it on the main unit.
@@ -198,7 +198,34 @@ When publishing, choose type **Vacuum** or **LawnMower**, then:
 
 ---
 
+## HomeKitLink Sensor (v0.8.37+)
+
+> Full details and screenshots: [HomeKitLink Devices](HomeKitLink-Devices#homekitlink-sensor-v0837).
+
+Publishes **one state of another Indigo device as a HomeKit sensor of its own**: its own name, room and bridge. Use it when one device holds several readings, for example a weather gateway (Ecowitt, Tempest, Netatmo) with outdoor temperature, humidity, light and rain. HomeKitLink publishes each Indigo device once; a HomeKitLink Sensor per reading gives each its own tile in the Home app. **Nothing is changed on the device it mirrors.**
+
+1. Create a new device: Type *HomeKitLink Siri*, Model **HomeKitLink Sensor**.
+2. Choose the **Device to mirror**, its **State**, and the **Sensor type**:
+
+   | Sensor type | The state should be | In HomeKit |
+   |---|---|---|
+   | Temperature | a number (tick °F if it's Fahrenheit) | Temperature |
+   | Humidity | a number, % | Humidity |
+   | Light | a number, lux | Light level |
+   | Contact, Motion, Occupancy, Leak, Smoke, CO, CO2 | on/off, true/false, or a value | Detected / not detected (Contact: on = open) |
+
+   For the on/off types, **Detected when the state** is true/on, false/off, or **equals a value** you type (e.g. `rain`, `open`).
+3. **Publish to bridge**: choose the bridge, and give it a **HomeKit name**, the name it's added to the Home app with. Leave it empty and HomeKitLink suggests one (e.g. "Ecowitt Weather Humidity") for you to check before saving again. Or publish it from a bridge's settings (**Select Type to List → HomeKitLink Buttons and Sensors**).
+
+> The HomeKit name is separate from the Indigo device name: a new device is still called "new device N" while its settings are open, so the HomeKit name is set here. Once added, the Home app keeps its own copy of the name; rename it there too if you change it later.
+
+It's an ordinary Indigo sensor that follows its source state, so you can use it in Indigo triggers and Control Pages too. If the mirrored device is deleted, or the state disappears or isn't a number, the sensor shows an error and the log says why.
+
+---
+
 ## HomeKit Buttons (v0.8.27+)
+
+> Full details and screenshots: [HomeKitLink Devices](HomeKitLink-Devices#homekit-buttons-v0827).
 
 **Indigo → Home.** A HomeKit Buttons device lets Indigo start things in the Home app. It does nothing in Indigo itself: it appears in the Home app as a button accessory (like a wireless remote), and **the Home app decides what each press does**.
 

@@ -6,6 +6,76 @@ Complete version history for HomeKitLink Siri.
 
 ---
 
+## 0.8.37 — 2026-11-15
+
+### 🌡️ HomeKitLink Sensor
+- New device type **HomeKitLink Sensor**: publishes one state of another Indigo device as a HomeKit sensor of its own (Temperature, Humidity, Light, Contact, Motion, Occupancy, Leak, Smoke, CO or CO2), with its own name, room and bridge. Make one per reading, e.g. a weather gateway's outdoor temperature, humidity and rain, each as its own tile. Nothing is changed on the device it mirrors
+- It's an ordinary Indigo sensor that follows its source state, so it can also be used in Indigo triggers and Control Pages
+- On/off sensors are "detected" when the state is true, false, or equals a value you give (e.g. `rain`)
+- Publish it from its own settings (**Publish to bridge** and **HomeKit name**) or from a bridge (**Select Type to List → HomeKitLink Buttons and Sensors**)
+- HomeKitLink Sensors and HomeKit Buttons have a **HomeKit name** in their own settings, used when publishing from there. Before, they were published under the Indigo name at that moment, which for a new device is still "new device N". Left empty, a name is suggested for you to check
+
+### 🔘 HomeKit Buttons
+- If the bridge a HomeKit Buttons (or Sensor) device is published to is deleted, its **Publish to bridge** menu now keeps showing it as deleted instead of switching to "Not published", so saving its settings doesn't unpublish it by accident
+
+### 🧾 Logging
+- Deleting a published device now logs a plain warning ("… was deleted while published to HomeKit: its bridge restarts …") instead of an error with code line numbers; the internal "Deleting item" details are debug only
+
+---
+
+## 0.8.36 — 2026-11-15
+
+### 🧹 Fewer settings stored on your devices
+- **Unpublishing** a device now removes all of HomeKitLink's settings from it, instead of leaving them behind as empty values
+- **Saving** a published device keeps only the settings its HomeKit type uses (e.g. a Switch no longer stores temperature, camera or vacuum settings; changing a Vacuum to a Switch drops its vacuum settings). Older devices are tidied the next time they're saved
+
+---
+
+## 0.8.35 — 2026-11-15
+
+### 🛠️ Device updates
+- On/off sensors (Contact, Motion, Occupancy, Leak, Smoke, CO, CO2) published with a state of their own (e.g. a chosen `motion` state, or an analog `sensorValue`) now follow only that state: a change of the device's on/off state no longer overwrites them, and they're no longer written twice. Relays and on/off devices published as sensors still follow their on/off state, as before
+- Blue Iris and SecuritySpy cameras no longer try to apply an on/off change (a camera has no on/off tile), which could log a "Nonetype error" line
+
+---
+
+## 0.8.34 — 2026-11-15
+
+### 📋 Bridge settings: finding devices
+- New **Search** box above the device list: type part of a name (or several words, in any order) and press **Find**, and the list shows only matching devices; **Clear** shows them all again. Works with every list type. Pressing Return in the box applies the search and keeps the window open, rather than closing it
+- The device menu is now labelled **Device to Publish**
+- Device lists are now sorted properly: ignoring capitals (so `appleTV…` no longer comes after `Zone…`) and with numbers in order (`Zone 2` before `Zone 10`)
+- New list types: **Indigo Thermostats**, **Indigo Fans (Speed Control)**, **Indigo Sprinklers**, **Plugin Devices** (every third-party plugin's devices, with a sub-header per plugin) and **Cameras (all)** (Blue Iris, SecuritySpy and UniFi Protect together, each under its own sub-header)
+- Devices on other bridges show the bridge's name instead of its number, and are sorted by device name
+- HomeKitLink's own bridges and HKSV Recorders are no longer listed (they can't be published); an empty list says so
+- Opening a bridge's settings no longer shows the last device's options (greyed out): device options appear only once a device is chosen, and are cleared again when the list type changes or a search is run
+
+---
+
+## 0.8.33 — 2026-11-15
+
+### 🔔 Linked doorbells
+- A device used as a camera's **DoorBell Linked** that is also published itself (e.g. as a switch or sensor) now updates both: the camera rings **and** its own tile changes. Before, only one of them worked, and the device's own tile could be attached to the camera instead
+- One doorbell linked to **several cameras** now rings all of them (before, only the first)
+- Restarting a bridge no longer leaves old linked-doorbell entries behind, and a doorbell that's also published keeps its own tile after a bridge restart
+- Each device's update is handled on its own, so a problem updating one entry no longer stops the others
+
+---
+
+## 0.8.32 — 2026-11-15
+
+### 🌫️ Air quality sensors
+- The automatic state choice no longer picks a sensor's battery (e.g. Ecowitt's `pm25Batt1`) and prefers the live reading over a 24-hour average (`pm25Ch1` before `pm25Ch1Avg24h`)
+
+---
+
+## 0.8.31 — 2026-11-15
+
+### ❄️ Heater-Cooler
+- Clearer **Zone of** setting: "Not a zone - a main unit or a single AC" for a main unit, and a heading over the main units a zone can belong to. The help says each zone is published separately
+
+---
+
 ## 0.8.30 — 2026-11-15
 
 ### ❄️ Heater-Cooler
