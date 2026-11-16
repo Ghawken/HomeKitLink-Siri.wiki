@@ -6,6 +6,20 @@ Complete version history for HomeKitLink Siri.
 
 ---
 
+## 0.8.47 — 2026-11-17
+
+### ✨ New
+- **Heat only** option for thermostats published as Thermostat (e.g. floor heating such as Heatit TF021, or virtual heating thermostats): the Home app offers only Off and Heat with no Auto range, so asking Siri to change the temperature just changes the target instead of switching to Auto with a range. Siri's Auto request is treated as Heat, as Home Assistant does. Ticked already in bridge settings for thermostats without a cool setpoint; devices already published don't change until it's ticked
+
+---
+
+## 0.8.46 — 2026-11-16
+
+### 🔧 Fix
+- Heater-Cooler zones (e.g. Actron Que): turning a zone on in the Home app while the main unit is off no longer leaves the zone tile showing on. The zone isn't changed, the log says to turn the main unit on first, and the tile goes back to off (the same as Actron's own Set Zone action). It never started the main unit
+
+---
+
 ## 0.8.45 — 2026-11-15
 
 ### 🔧 Fix
