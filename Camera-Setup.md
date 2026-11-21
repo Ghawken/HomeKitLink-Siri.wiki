@@ -161,7 +161,9 @@ Talk from the Home app through a UniFi doorbell or a camera with a speaker (UniF
 1. In the camera's HomeKitLink settings, turn on **Support Audio** and **Two-way Audio (talk)**
 2. Save, then restart the bridge — the Home app shows the talk button on the camera
 
-While you talk, the camera's own audio is muted so your voice doesn't echo back (like a walkie-talkie; the visitor's reply comes through as soon as you stop). To hear both at once, untick **Two-way audio: mute the camera while you talk** in the plugin's Config (v0.8.25+). The log shows:
+**Talk through another camera (v0.8.49+).** Any camera (Blue Iris, SecuritySpy or UniFi) can send its talk to a UniFi Protect camera's speaker: choose it in **Talk through** in the camera's settings (with Support Audio on). For example, a Blue Iris gate camera that's your doorbell talks through the G6 Entry beside it: you watch the Blue Iris picture and your voice comes out of the G6. The log shows `Talk: the Home app's talk button speaks through 'G6 Entry'` when the bridge starts. Blue Iris cameras already show the talk button (they're set up as doorbells); without Talk through their talk goes nowhere.
+
+While you talk, the camera's own audio is muted so your voice doesn't echo back (like a walkie-talkie; the visitor's reply comes through as soon as you stop). To hear both at once, untick **Two-way audio: mute the camera while you talk** in the plugin's Config (v0.8.25+). It's worth trying off with Talk through, when the speaker is further from the camera's microphone. The log shows:
 ```
 Two-way audio: talking to Front Door (opus, 24000 Hz, …)
 Two-way audio: finished, 412 packets sent to Front Door
@@ -261,6 +263,36 @@ Any HKLS camera can have a **Doorbell** device associated with it:
 - When that device turns **on**, HomeKit fires a doorbell notification
 - The notification shows the **live camera stream** — tap to view the feed
 - Works great with smart doorbells, button devices, or motion-triggered relays
+
+---
+
+## Control Device (v0.8.48+)
+
+Any HKLS camera (Blue Iris, SecuritySpy, UniFi Protect) can carry a **control**: a gate, door or light that's part of the camera's own accessory, e.g. a doorbell camera with its gate. It's the same approach homebridge-unifi-protect uses for UniFi Access door locks on Protect cameras.
+
+**Where it shows:** the Home app shows it as its own tile in the camera's room, and in the camera's **nearby accessories** when you view the camera, like any other accessory in that room. It doesn't appear on the video itself or in the doorbell notification; HomeKit has no way to put it there. So it works the same as publishing the gate device on its own, but it's set up with the camera: one accessory, same room and bridge, named here. The tile can be renamed and moved in the Home app like any other.
+
+Set it in the bridge settings when publishing the camera:
+
+| Setting | |
+|---|---|
+| **Control device** | Any Indigo device with on/off (gate relay, lock, UniFi Access door, light) or an **action group**. *None* by default. |
+| **Show as** | **Lock** (default): Home asks for Face ID or an unlocked iPhone before opening, and Siri says "unlock". **Switch**: no confirmation. Your choice. |
+| **Behaviour** | **Momentary** (default): opening shows unlocked / on for a few seconds, then locked / off again. **Follows the device**: shows the device's own on/off. Action groups are always momentary. |
+| **Momentary, seconds** | How long it shows open (default 3). |
+| **Control name** | What Home and Siri call it, e.g. *Front Gate*. Blank uses the device's name. |
+
+What it sends:
+- **Lock** uses Indigo's lock convention: **unlock turns the device off, lock turns it on** (on = locked). That's how Indigo locks and the UniFi plugin's **Access Door** work.
+- **Switch:** on turns the device on, off turns it off.
+- **Action group:** opening runs it. Use one for a gate relay that needs a pulse (turn on, wait, turn off), or for a plugin action.
+- **Momentary** only changes what HomeKit shows: the device does its own pulse or relock (a relay's auto-off, an action group, or the UniFi Access door's momentary unlock, which relocks by itself).
+
+**UniFi Access door** (Durosity's UniFi plugin): choose the door's device, *Show as: Lock*, *Momentary*. Unlock sends the plugin's momentary unlock. Or use an action group with the plugin's *Unlock Door (Momentary)* action.
+
+**Gate relay where on = open:** choose *Switch*, or an action group that pulses it, shown as a Lock.
+
+The log shows the control at bridge start and every open. Saving restarts the bridge, and the Home app reloads the camera. The device can also be published on its own as well.
 
 ---
 
